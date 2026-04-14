@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Redis\Redis.csproj" />
+    <ProjectReference Include="..\Valuator.Events\Valuator.Events.csproj" />
   </ItemGroup>
 
 </Project>

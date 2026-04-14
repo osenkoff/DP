@@ -11,6 +11,7 @@ public class Program
 
         builder.Services.AddSingleton<IRedisStorage, RedisStorage>();
         builder.Services.AddSingleton<IMessageSender, RabbitMqProducer>();
+        builder.Services.AddSingleton<IEventPublisher, RabbitMqEventPublisher>();
 
         var app = builder.Build();
 

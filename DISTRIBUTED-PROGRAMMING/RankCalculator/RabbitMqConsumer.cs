@@ -6,16 +6,21 @@ using Valuator;
 public class RabbitMqConsumer
 {
     private readonly IRedisStorage _redis;
+    private readonly IEventPublisher _eventPublisher;
     private const string QueueName = "rank_calculation";
 
-    public RabbitMqConsumer(IRedisStorage redis)
+    public RabbitMqConsumer(IRedisStorage redis, IEventPublisher eventPublisher)
     {
         _redis = redis;
+        _eventPublisher = eventPublisher;
     }
 
     public void Start()
     {
-        var factory = new ConnectionFactory() { HostName = "localhost" };
+        var factory = new ConnectionFactory
+        {
+            HostName = Environment.GetEnvironmentVariable("RABBITMQ_HOSTNAME") ?? "localhost"
+        };
 
         var connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
         var channel = connection.CreateChannelAsync().GetAwaiter().GetResult();
@@ -24,9 +29,7 @@ public class RabbitMqConsumer
             queue: QueueName,
             durable: true,
             exclusive: false,
-            autoDelete: false,
-            arguments: null,
-        ).GetAwaiter().GetResult();
+            autoDelete: false).GetAwaiter().GetResult();
 
         channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false)
             .GetAwaiter().GetResult();
@@ -43,13 +46,14 @@ public class RabbitMqConsumer
 
             if (text == null)
             {
-                Console.WriteLine("TEXT not found");
-                await channel.BasicAckAsync(deliveryTag: ea.DeliveryTag, multiple: false);
+                Console.WriteLine("TEXT not found, requeue");
+                await channel.BasicNackAsync(deliveryTag: ea.DeliveryTag, multiple: false, requeue: true);
                 return;
             }
 
             var rank = CalculateRank(text);
             _redis.Store("RANK-" + id, rank.ToString());
+            _eventPublisher.PublishRankCalculated(id, rank);
 
             Console.WriteLine($"Done: RANK-{id} = {rank}");
 
@@ -65,8 +69,11 @@ public class RabbitMqConsumer
         Console.WriteLine("Waiting for messages...");
     }
 
-    private double CalculateRank(string text)
+    private static double CalculateRank(string text)
     {
+        if (text.Length == 0)
+            return 0;
+
         var notLetterCount = text.Count(ch => !char.IsLetter(ch));
         return (double)notLetterCount / text.Length;
     }

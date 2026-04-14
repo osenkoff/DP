@@ -6,7 +6,8 @@ class Program
     {
         var redis = new RedisStorage();
 
-        var consumer = new RabbitMqConsumer(redis);
+        using var eventPublisher = new RabbitMqEventPublisher();
+        var consumer = new RabbitMqConsumer(redis, eventPublisher);
         consumer.Start();
 
         Console.ReadLine();

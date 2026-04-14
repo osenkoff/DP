@@ -41,6 +41,7 @@ public class SummaryModel : PageModel
             Rank = Convert.ToDouble(rankValue);
         }
 
-        Similarity = Convert.ToDouble(_redisStorage.Load($"SIMILARITY-{id}"));
+        var similarityRaw = _redisStorage.Load($"SIMILARITY-{id}");
+        Similarity = similarityRaw != null ? Convert.ToDouble(similarityRaw) : 0;
     }
 }
