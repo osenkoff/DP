@@ -6,7 +6,7 @@ namespace Valuator;
 public class RabbitMqProducer : IMessageSender, IDisposable
 {
     private readonly IConnection _connection;
-    private readonly IChannel _channel;        // IModel → IChannel
+    private readonly IChannel _channel;
     private const string QueueName = "rank_calculation";
 
     public RabbitMqProducer()
@@ -16,7 +16,6 @@ public class RabbitMqProducer : IMessageSender, IDisposable
             HostName = Environment.GetEnvironmentVariable("RABBITMQ_HOSTNAME") ?? "localhost"
         };
 
-        // в v7 всё async, создаём синхронно через .GetAwaiter().GetResult()
         _connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
         _channel = _connection.CreateChannelAsync().GetAwaiter().GetResult();
 

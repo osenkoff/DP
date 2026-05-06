@@ -35,8 +35,6 @@ await channel.QueueBindAsync(
     exchange: RabbitMqEventPublisher.ExchangeName,
     routingKey: string.Empty);
 
-await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 10, global: false);
-
 var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
 var consumer = new AsyncEventingBasicConsumer(channel);
