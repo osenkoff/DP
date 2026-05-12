@@ -23,9 +23,11 @@ public class SummaryModel : PageModel
     public double Similarity { get; set; }
 
     public bool RankReady { get; set; }
+    public string TextId { get; set; } = "";
 
     public void OnGet(string id)
     {
+        TextId = id;
         _logger.LogDebug(id);
 
         var rankValue = _redisStorage.Load($"RANK-{id}");
@@ -43,5 +45,28 @@ public class SummaryModel : PageModel
 
         var similarityRaw = _redisStorage.Load($"SIMILARITY-{id}");
         Similarity = similarityRaw != null ? Convert.ToDouble(similarityRaw) : 0;
+    }
+
+    public IActionResult OnGetStatus(string id)
+    {
+        var rankValue = _redisStorage.Load($"RANK-{id}");
+        var similarityRaw = _redisStorage.Load($"SIMILARITY-{id}");
+
+        if (rankValue == null)
+        {
+            return new JsonResult(new
+            {
+                rankReady = false,
+                rank = -1d,
+                similarity = similarityRaw != null ? Convert.ToDouble(similarityRaw) : 0d
+            });
+        }
+
+        return new JsonResult(new
+        {
+            rankReady = true,
+            rank = Convert.ToDouble(rankValue),
+            similarity = similarityRaw != null ? Convert.ToDouble(similarityRaw) : 0d
+        });
     }
 }

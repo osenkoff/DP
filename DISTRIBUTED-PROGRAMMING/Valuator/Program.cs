@@ -8,10 +8,12 @@ public class Program
 
         // Add services to the container.
         builder.Services.AddRazorPages();
+        builder.Services.AddSignalR();
 
         builder.Services.AddSingleton<IRedisStorage, RedisStorage>();
         builder.Services.AddSingleton<IMessageSender, RabbitMqProducer>();
         builder.Services.AddSingleton<IEventPublisher, RabbitMqEventPublisher>();
+        builder.Services.AddHostedService<RankEventsRelayService>();
 
         var app = builder.Build();
 
@@ -27,6 +29,7 @@ public class Program
         app.UseAuthorization();
 
         app.MapRazorPages();
+        app.MapHub<SummaryHub>("/hubs/summary");
 
         app.Run();
     }

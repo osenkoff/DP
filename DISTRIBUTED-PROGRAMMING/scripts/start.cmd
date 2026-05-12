@@ -9,16 +9,16 @@ popd
 start "Valuator 5001" /d ..\Valuator\ dotnet run --no-build --urls "http://0.0.0.0:5001"
 start "Valuator 5002" /d ..\Valuator\ dotnet run --no-build --urls "http://0.0.0.0:5002"
 
-REM Два экземпляра RankCalculator
+REM Two RankCalculator instances
 start "RankCalculator 1" /d ..\RankCalculator\ dotnet run --no-build
 start "RankCalculator 2" /d ..\RankCalculator\ dotnet run --no-build
 
-REM PA4: два экземпляра EventsLogger (pub/sub)
+REM PA4: two EventsLogger instances (pub/sub)
 start "EventsLogger 1" /d ..\EventsLogger\ cmd /c "set EVENTS_LOGGER_INSTANCE=1&& dotnet run --no-build"
 start "EventsLogger 2" /d ..\EventsLogger\ cmd /c "set EVENTS_LOGGER_INSTANCE=2&& dotnet run --no-build"
 
 start "Nginx" /d C:\nginx nginx.exe -c "%~dp0..\nginx\conf\nginx.conf"
 
 echo.
-echo Все компоненты запущены.
+echo All components started.
 pause

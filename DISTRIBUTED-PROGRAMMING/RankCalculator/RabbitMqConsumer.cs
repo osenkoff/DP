@@ -39,6 +39,7 @@ public class RabbitMqConsumer
         consumer.ReceivedAsync += async (model, ea) =>
         {
             var id = Encoding.UTF8.GetString(ea.Body.ToArray());
+            var ct = CancellationToken.None;
 
             Console.WriteLine($"Processing {id}");
 
@@ -50,6 +51,10 @@ public class RabbitMqConsumer
                 await channel.BasicNackAsync(deliveryTag: ea.DeliveryTag, multiple: false, requeue: true);
                 return;
             }
+
+            var interval = TimeSpan.FromSeconds(Random.Shared.Next(3, 15));
+            Console.WriteLine($"Waiting {interval}");
+            await Task.Delay(interval, ct);
 
             var rank = CalculateRank(text);
             _redis.Store("RANK-" + id, rank.ToString());

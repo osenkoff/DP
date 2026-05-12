@@ -1,80 +1,90 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/28.2.8 Chrome/140.0.7339.240 Electron/38.4.0 Safari/537.36" version="28.2.8">
-  <diagram name="C4 Container - PubSub + Redis" id="doDzue_kW9bZG0EOgucM">
-    <mxGraphModel dx="1331" dy="1124" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+  <diagram name="C4 Container - PA5 SignalR" id="doDzue_kW9bZG0EOgucM">
+    <mxGraphModel dx="1240" dy="738" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="browser" value="Browser" style="rounded=1;fillColor=#dae8fc;" parent="1" vertex="1">
+        <mxCell id="browser" value="Browser&#xa;(Summary page + JS SignalR client)" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" parent="1" vertex="1">
           <mxGeometry x="40" y="300" width="120" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="nginx" value="Nginx" style="rounded=1;fillColor=#d5e8d4;" parent="1" vertex="1">
-          <mxGeometry x="200" y="300" width="140" height="60" as="geometry" />
+        <mxCell id="nginx" value="Nginx&#xa;(reverse proxy, HTTP + WebSocket)" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" parent="1" vertex="1">
+          <mxGeometry x="350" y="340" width="140" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="val1" value="Valuator #1&#xa;publishes SimilarityCalculated" style="rounded=1;fillColor=#d5e8d4;" parent="1" vertex="1">
+        <mxCell id="val1" value="Valuator #1&#xa;Razor + SignalR Hub + Event relay&#xa;publishes SimilarityCalculated" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" parent="1" vertex="1">
           <mxGeometry x="380" y="200" width="220" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="val2" value="Valuator #2&#xa;publishes SimilarityCalculated" style="rounded=1;fillColor=#d5e8d4;" parent="1" vertex="1">
-          <mxGeometry x="380" y="380" width="220" height="80" as="geometry" />
+        <mxCell id="val2" value="Valuator #2&#xa;Razor + SignalR Hub + Event relay&#xa;publishes SimilarityCalculated" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" parent="1" vertex="1">
+          <mxGeometry x="304" y="480" width="220" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="rabbit" value="RabbitMQ&#xa;(fanout: similarity_calculated, rank_calculated)" style="rounded=1;fillColor=#fff2cc;" parent="1" vertex="1">
+        <mxCell id="DEou5KnfazEGyneZpd-z-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#E07A5F;fontColor=#393C56;fillColor=#F2CC8F;" edge="1" parent="1" source="rabbit" target="DEou5KnfazEGyneZpd-z-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rabbit" value="RabbitMQ&#xa;queue: rank_calculation&#xa;exchange: pa4_events (fanout)" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" parent="1" vertex="1">
           <mxGeometry x="660" y="280" width="260" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="rank1" value="RankCalculator #1&#xa;publishes RankCalculated" style="rounded=1;fillColor=#e1d5e7;" parent="1" vertex="1">
-          <mxGeometry x="960" y="180" width="220" height="80" as="geometry" />
+        <mxCell id="rank1" value="RankCalculator #1&#xa;consume task, wait 3..15s, publish RankCalculated" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" parent="1" vertex="1">
+          <mxGeometry x="1070" y="200" width="220" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="rank2" value="RankCalculator #2&#xa;publishes RankCalculated" style="rounded=1;fillColor=#e1d5e7;" parent="1" vertex="1">
-          <mxGeometry x="960" y="380" width="220" height="80" as="geometry" />
+        <mxCell id="rank2" value="RankCalculator #2&#xa;consume task, wait 3..15s, publish RankCalculated" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" parent="1" vertex="1">
+          <mxGeometry x="1070" y="400" width="220" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="logger" value="EventsLogger&#xa;(subscribes, x2 instances)" style="rounded=1;fillColor=#f8cecc;" parent="1" vertex="1">
-          <mxGeometry x="960" y="560" width="240" height="80" as="geometry" />
+        <mxCell id="logger" value="EventsLogger №2&#xa;(subscribes)" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" parent="1" vertex="1">
+          <mxGeometry x="670" y="560" width="240" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="redis" value="Redis&#xa;(TEXT, RANK, SIMILARITY)" style="rounded=1;fillColor=#f5b7b1;" parent="1" vertex="1">
-          <mxGeometry x="1390" y="280" width="240" height="100" as="geometry" />
+        <mxCell id="redis" value="Redis&#xa;(TEXT, RANK, SIMILARITY)" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" parent="1" vertex="1">
+          <mxGeometry x="1520" y="310" width="240" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="e1" style="endArrow=block" parent="1" source="browser" target="nginx" edge="1">
+        <mxCell id="e1" value="HTTP + WebSocket" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="browser" target="nginx" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" style="endArrow=block" parent="1" source="nginx" target="val1" edge="1">
+        <mxCell id="e2" value="proxy HTTP/WS" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="nginx" target="val1" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" style="endArrow=block" parent="1" source="nginx" target="val2" edge="1">
+        <mxCell id="e3" value="proxy HTTP/WS" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="nginx" target="val2" edge="1">
+          <mxGeometry x="-0.0028" y="3" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="publish SimilarityCalculated&#xa;+ enqueue rank task" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="val1" target="rabbit" edge="1">
+          <mxGeometry x="-0.1407" y="-20" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="publish SimilarityCalculated&#xa;+ enqueue rank task" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="val2" target="rabbit" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" value="publish" style="endArrow=block" parent="1" source="val1" target="rabbit" edge="1">
+        <mxCell id="e6" value="consume rank_calculation" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="rabbit" target="rank1" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" value="publish" style="endArrow=block" parent="1" source="val2" target="rabbit" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e6" value="consume queue" style="endArrow=block" parent="1" source="rabbit" target="rank1" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e7" value="consume queue" style="endArrow=block" parent="1" source="rabbit" target="rank2" edge="1">
+        <mxCell id="e7" value="consume rank_calculation" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="rabbit" target="rank2" edge="1">
           <mxGeometry x="-1" y="-35" relative="1" as="geometry">
             <mxPoint x="-9" y="-5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e8" value="publish" style="endArrow=block" parent="1" source="rank1" target="rabbit" edge="1">
-
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e8" value="publish RankCalculated" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="rank1" target="rabbit" edge="1">
+          <mxGeometry x="0.1139" y="16" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e9" value="publish" style="endArrow=block" parent="1" source="rank2" target="rabbit" edge="1">
+        <mxCell id="e9" value="publish RankCalculated" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="rank2" target="rabbit" edge="1">
           <mxGeometry x="-0.456" y="30" relative="1" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e10" value="subscribe" style="endArrow=block" parent="1" source="rabbit" target="logger" edge="1">
+        <mxCell id="e10" value="subscribe pa4_events" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="rabbit" target="logger" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e11" value="read/write" style="endArrow=block;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.374;entryY=-0.016;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="val1" target="redis" edge="1">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="e11" value="read/write TEXT, SIMILARITY, RANK" style="endArrow=block;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.374;entryY=-0.016;entryDx=0;entryDy=0;entryPerimeter=0;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="val1" target="redis" edge="1">
+          <mxGeometry x="-0.1101" y="-19" relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="545" y="120" />
+              <mxPoint x="1010" y="20" />
               <mxPoint x="1480" y="130" />
             </Array>
+            <mxPoint y="1" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e12" value="read/write" style="endArrow=block;entryX=0.371;entryY=1.04;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" target="redis" edge="1">
+        <mxCell id="e12" value="read/write TEXT, SIMILARITY, RANK" style="endArrow=block;entryX=0.371;entryY=1.04;entryDx=0;entryDy=0;entryPerimeter=0;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" target="redis" edge="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="548" y="460" as="sourcePoint" />
             <mxPoint x="1450" y="363.78640776699024" as="targetPoint" />
@@ -84,13 +94,37 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e13" value="read/write" style="endArrow=block" parent="1" source="rank1" target="redis" edge="1">
+        <mxCell id="e13" value="read TEXT / write RANK" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="rank1" target="redis" edge="1">
           <mxGeometry x="0.0031" relative="1" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e14" value="read/write" style="endArrow=block" parent="1" source="rank2" target="redis" edge="1">
+        <mxCell id="e14" value="read TEXT / write RANK" style="endArrow=block;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="rank2" target="redis" edge="1">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="subscribe RankCalculated&#xa;(relay service)" style="endArrow=block;dashed=1;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="rabbit" target="val1" edge="1">
+          <mxGeometry x="-0.6239" y="-39" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="subscribe RankCalculated&#xa;(relay service)" style="endArrow=block;dashed=1;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="rabbit" target="val2" edge="1">
+          <mxGeometry x="-0.1051" y="-28" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="SignalR push: RankCalculated" style="endArrow=block;dashed=1;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="val1" target="browser" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="SignalR push: RankCalculated" style="endArrow=block;dashed=1;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=default;" parent="1" source="val2" target="browser" edge="1">
+          <mxGeometry x="-0.0093" y="-1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DEou5KnfazEGyneZpd-z-1" value="EventsLogger №1&#xa;(subscribes)" style="rounded=1;fillColor=#F2CC8F;labelBackgroundColor=none;strokeColor=#E07A5F;fontColor=#393C56;" vertex="1" parent="1">
+          <mxGeometry x="670" y="120" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="DEou5KnfazEGyneZpd-z-4" value="&lt;span style=&quot;color: rgb(255, 255, 255); font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; background-color: rgb(27, 29, 30); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;&quot;&gt;subscribe pa4_events&lt;/span&gt;" style="text;whiteSpace=wrap;html=1;fontColor=#393C56;" vertex="1" parent="1">
+          <mxGeometry x="740" y="230" width="140" height="40" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

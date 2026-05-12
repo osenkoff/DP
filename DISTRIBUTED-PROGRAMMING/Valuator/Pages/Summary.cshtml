@@ -2,13 +2,24 @@
 @model Valuator.Pages.SummaryModel
 @{
 }
-@if (Model.RankReady)
-{
-    <p>Rank: @Model.Rank</p>
-}
-else
-{
-    <p>Оценка содержания не завершена</p>
-}
+<div id="summaryState"
+     data-text-id="@Model.TextId"
+     data-status-url="@Url.Page("/Summary", "Status")"></div>
 
-<p>Плагиат: @Model.Similarity</p>
+<p id="rankValue" data-ready="@Model.RankReady.ToString().ToLowerInvariant()">
+    @if (Model.RankReady)
+    {
+        @:Rank: @Model.Rank
+    }
+    else
+    {
+        @:Ожидается оценка ранга
+    }
+</p>
+<p id="similarityValue">Плагиат: @Model.Similarity</p>
+
+@section Scripts
+{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script src="~/js/summary.js" asp-append-version="true"></script>
+}
