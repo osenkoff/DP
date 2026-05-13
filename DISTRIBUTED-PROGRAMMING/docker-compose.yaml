@@ -15,11 +15,56 @@ services:
       retries: 10
       start_period: 10s
 
-  redis-pa3:
+  redis-main:
     image: redis:7-alpine
-    container_name: pa3-redis
+    container_name: pa6-redis-main
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_main_data:/data
     ports:
-      - '6379:6379'
+      - '6000:6379'
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis-ru:
+    image: redis:7-alpine
+    container_name: pa6-redis-ru
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_ru_data:/data
+    ports:
+      - '6001:6379'
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis-eu:
+    image: redis:7-alpine
+    container_name: pa6-redis-eu
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_eu_data:/data
+    ports:
+      - '6002:6379'
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis-asia:
+    image: redis:7-alpine
+    container_name: pa6-redis-asia
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_asia_data:/data
+    ports:
+      - '6003:6379'
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -28,3 +73,7 @@ services:
 
 volumes:
   rabbitmq_pa3_data:
+  redis_main_data:
+  redis_ru_data:
+  redis_eu_data:
+  redis_asia_data:

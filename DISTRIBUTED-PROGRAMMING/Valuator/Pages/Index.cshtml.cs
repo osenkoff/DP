@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Valuator;
+using Valuator.Redis.Abstractions;
+using Valuator.Redis.Domain;
 
 namespace Valuator.Pages;
 
@@ -23,12 +26,23 @@ public class IndexModel : PageModel
     {
     }
 
-    public IActionResult OnPost(string text)
+    public IActionResult OnPost(string text, string citizenshipCountry)
     {
         if (string.IsNullOrEmpty(text))
             return Page();
 
+        if (string.IsNullOrWhiteSpace(citizenshipCountry) ||
+            !CitizenshipCountries.All.Any(c =>
+                string.Equals(c.Code, citizenshipCountry, StringComparison.OrdinalIgnoreCase)))
+        {
+            ModelState.AddModelError(string.Empty, "Выберите страну гражданства.");
+            return Page();
+        }
+
         var id = Guid.NewGuid().ToString();
+        var shardKey = CitizenshipCountries.GetRegionForCountryCode(citizenshipCountry);
+
+        _redisStorage.SetShardMap(id, shardKey);
 
         var similarity = GetSimilarity(text, id);
         var similarityKey = "SIMILARITY-" + id;
@@ -49,6 +63,7 @@ public class IndexModel : PageModel
         var keys = _redisStorage.GetKeys();
 
         return keys.Any(item =>
-            item.StartsWith("TEXT-", StringComparison.Ordinal) && _redisStorage.Load(item) == text) ? 1 : 0;
+            item.StartsWith("TEXT-", StringComparison.Ordinal) &&
+            _redisStorage.Load(item, suppressLookupLog: true, requireShardMap: false) == text) ? 1 : 0;
     }
 }

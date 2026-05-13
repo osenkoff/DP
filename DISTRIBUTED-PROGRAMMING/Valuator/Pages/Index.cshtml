@@ -6,9 +6,22 @@
 
 <div class="text-center">
     <form method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
         <div class="col-2">Текст для оценки:</div>
         <div class="col-10">
             <textarea name="text" rows="5" cols="50"></textarea>
+        </div>
+        <div class="col-2 mt-2">Страна гражданства:</div>
+        <div class="col-10 mt-1">
+            <select name="citizenshipCountry" class="form-select" style="max-width: 320px; margin: 0 auto;">
+                <option value="">— выберите страну —</option>
+                @foreach (var c in CitizenshipCountries.All)
+                {
+                    <option value="@c.Code">@c.DisplayName (@c.RegionCode)</option>
+                }
+            </select>
+        </div>
+        <div class="mt-2">
             <input type="submit" />
         </div>
     </form>

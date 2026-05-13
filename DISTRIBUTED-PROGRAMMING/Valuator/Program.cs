@@ -1,3 +1,6 @@
+using Valuator.Redis.Abstractions;
+using Valuator.Redis.Storage;
+
 namespace Valuator;
 
 public class Program
@@ -10,7 +13,7 @@ public class Program
         builder.Services.AddRazorPages();
         builder.Services.AddSignalR();
 
-        builder.Services.AddSingleton<IRedisStorage, RedisStorage>();
+        builder.Services.AddSingleton<IRedisStorage>(_ => new ShardedRedisStorage(coalesceLookupLogsWhileRankPending: true));
         builder.Services.AddSingleton<IMessageSender, RabbitMqProducer>();
         builder.Services.AddSingleton<IEventPublisher, RabbitMqEventPublisher>();
         builder.Services.AddHostedService<RankEventsRelayService>();

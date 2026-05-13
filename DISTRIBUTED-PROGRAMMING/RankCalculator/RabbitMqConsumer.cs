@@ -2,6 +2,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using System.Text;
 using Valuator;
+using Valuator.Redis.Abstractions;
 
 public class RabbitMqConsumer
 {
