@@ -2,6 +2,8 @@
 bin/
 obj/
 
+Valuator/DataProtection-Keys/
+
 /.vscode/
 /.idea/
 

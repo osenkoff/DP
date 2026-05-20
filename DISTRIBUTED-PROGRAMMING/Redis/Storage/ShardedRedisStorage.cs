@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json;
 using StackExchange.Redis;
 using Valuator.Redis.Abstractions;
 using Valuator.Redis.Configuration;
@@ -11,6 +12,11 @@ namespace Valuator.Redis.Storage;
 /// </summary>
 public sealed class ShardedRedisStorage : IRedisStorage, IDisposable
 {
+    private static readonly JsonSerializerOptions UserJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+
     private readonly IConnectionMultiplexer _main;
     private readonly IReadOnlyDictionary<string, IConnectionMultiplexer> _shardsByRegion;
     private readonly bool _coalesceLookupLogsWhileRankPending;
@@ -21,7 +27,7 @@ public sealed class ShardedRedisStorage : IRedisStorage, IDisposable
 
         var mainVar = Environment.GetEnvironmentVariable("DB_MAIN")
                       ?? throw new InvalidOperationException("Environment variable DB_MAIN is required (host:port).");
-        _main = ConnectionMultiplexer.Connect(RedisEndpoint.ToConfiguration(mainVar));
+        _main = ConnectionMultiplexer.Connect(RedisEndpoint.ToConfigurationOptions(mainVar));
 
         _shardsByRegion = new Dictionary<string, IConnectionMultiplexer>(StringComparer.OrdinalIgnoreCase)
         {
@@ -35,7 +41,7 @@ public sealed class ShardedRedisStorage : IRedisStorage, IDisposable
     {
         var v = Environment.GetEnvironmentVariable(envName)
                 ?? throw new InvalidOperationException($"Environment variable {envName} is required (host:port).");
-        return ConnectionMultiplexer.Connect(RedisEndpoint.ToConfiguration(v));
+        return ConnectionMultiplexer.Connect(RedisEndpoint.ToConfigurationOptions(v));
     }
 
     public void SetShardMap(string textId, string shardKey)
@@ -110,6 +116,61 @@ public sealed class ShardedRedisStorage : IRedisStorage, IDisposable
 
         shardKey = sk;
         return true;
+    }
+
+    public void SetTextAuthor(string textId, string userId) =>
+        _main.GetDatabase().StringSet($"AUTHOR:{textId}", userId);
+
+    public string? GetTextAuthor(string textId)
+    {
+        if (string.IsNullOrWhiteSpace(textId))
+            return null;
+
+        var v = _main.GetDatabase().StringGet($"AUTHOR:{textId}");
+        return v.IsNullOrEmpty ? null : (string)v!;
+    }
+
+    public bool TryRegisterUser(string login, string passwordHash, out string userId)
+    {
+        userId = "";
+        if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(passwordHash))
+            return false;
+
+        var normalizedLogin = login.Trim();
+        var db = _main.GetDatabase();
+        userId = Guid.NewGuid().ToString();
+
+        if (!db.StringSet($"USERLOGIN:{normalizedLogin}", userId, when: When.NotExists))
+            return false;
+
+        var user = new StoredUser
+        {
+            Id = userId,
+            Login = normalizedLogin,
+            PasswordHash = passwordHash
+        };
+
+        db.StringSet($"USER:{userId}", JsonSerializer.Serialize(user, UserJsonOptions));
+        return true;
+    }
+
+    public bool TryGetUserByLogin(string login, out StoredUser? user)
+    {
+        user = null;
+        if (string.IsNullOrWhiteSpace(login))
+            return false;
+
+        var db = _main.GetDatabase();
+        var userId = db.StringGet($"USERLOGIN:{login.Trim()}");
+        if (userId.IsNullOrEmpty)
+            return false;
+
+        var raw = db.StringGet($"USER:{(string)userId!}");
+        if (raw.IsNullOrEmpty)
+            return false;
+
+        user = JsonSerializer.Deserialize<StoredUser>((string)raw!, UserJsonOptions);
+        return user != null;
     }
 
     public List<string> GetKeys()

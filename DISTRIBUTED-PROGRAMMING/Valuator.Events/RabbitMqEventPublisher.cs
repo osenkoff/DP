@@ -18,10 +18,7 @@ public sealed class RabbitMqEventPublisher : IEventPublisher, IDisposable
 
     public RabbitMqEventPublisher()
     {
-        var factory = new ConnectionFactory
-        {
-            HostName = Environment.GetEnvironmentVariable("RABBITMQ_HOSTNAME") ?? "localhost"
-        };
+        var factory = MiddlewareConfig.CreateRabbitFactory();
 
         _connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
         _channel = _connection.CreateChannelAsync().GetAwaiter().GetResult();

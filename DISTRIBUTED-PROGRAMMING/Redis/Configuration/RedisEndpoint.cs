@@ -1,3 +1,5 @@
+using StackExchange.Redis;
+
 namespace Valuator.Redis.Configuration;
 
 internal static class RedisEndpoint
@@ -17,5 +19,15 @@ internal static class RedisEndpoint
             throw new ArgumentException($"Invalid port in: {hostPort}", nameof(hostPort));
 
         return trimmed;
+    }
+
+    public static ConfigurationOptions ToConfigurationOptions(string hostPort)
+    {
+        var options = ConfigurationOptions.Parse(ToConfiguration(hostPort));
+        var password = Environment.GetEnvironmentVariable("REDIS_PASSWORD");
+        if (!string.IsNullOrEmpty(password))
+            options.Password = password;
+
+        return options;
     }
 }

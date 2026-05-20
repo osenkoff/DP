@@ -1,38 +1,61 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Extensions.Logging;
 using Valuator.Redis.Abstractions;
 
 namespace Valuator.Pages;
 
+[Authorize]
 public class SummaryModel : PageModel
 {
-    private readonly ILogger<SummaryModel> _logger;
-    private readonly IRedisStorage _redisStorage;
+    private readonly IRedisStorage _redis;
 
-    public SummaryModel(ILogger<SummaryModel> logger, IRedisStorage storage)
-    {
-        _logger = logger;
-        _redisStorage = storage;
-    }
+    public SummaryModel(IRedisStorage redis) => _redis = redis;
 
     public double Rank { get; set; }
     public double Similarity { get; set; }
-
     public bool RankReady { get; set; }
     public string TextId { get; set; } = "";
 
-    public void OnGet(string id)
+    public IActionResult OnGet(string id)
     {
+        if (!IsMyText(id))
+            return RedirectToPage("/AccessDenied");
+
         TextId = id;
-        _logger.LogDebug(id);
+        LoadResults(id);
+        return Page();
+    }
 
-        var rankValue = _redisStorage.Load($"RANK-{id}");
+    public IActionResult OnGetStatus(string id)
+    {
+        if (!IsMyText(id))
+            return Forbid();
 
+        var rankValue = _redis.Load($"RANK-{id}");
+        var similarityRaw = _redis.Load($"SIMILARITY-{id}");
+        var similarity = similarityRaw != null ? Convert.ToDouble(similarityRaw) : 0d;
+
+        if (rankValue == null)
+            return new JsonResult(new { rankReady = false, rank = -1d, similarity });
+
+        return new JsonResult(new { rankReady = true, rank = Convert.ToDouble(rankValue), similarity });
+    }
+
+    private bool IsMyText(string? textId)
+    {
+        if (string.IsNullOrEmpty(textId))
+            return false;
+
+        var myId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var authorId = _redis.GetTextAuthor(textId);
+        return myId != null && authorId == myId;
+    }
+
+    private void LoadResults(string id)
+    {
+        var rankValue = _redis.Load($"RANK-{id}");
         if (rankValue == null)
         {
             RankReady = false;
@@ -44,30 +67,7 @@ public class SummaryModel : PageModel
             Rank = Convert.ToDouble(rankValue);
         }
 
-        var similarityRaw = _redisStorage.Load($"SIMILARITY-{id}");
+        var similarityRaw = _redis.Load($"SIMILARITY-{id}");
         Similarity = similarityRaw != null ? Convert.ToDouble(similarityRaw) : 0;
-    }
-
-    public IActionResult OnGetStatus(string id)
-    {
-        var rankValue = _redisStorage.Load($"RANK-{id}");
-        var similarityRaw = _redisStorage.Load($"SIMILARITY-{id}");
-
-        if (rankValue == null)
-        {
-            return new JsonResult(new
-            {
-                rankReady = false,
-                rank = -1d,
-                similarity = similarityRaw != null ? Convert.ToDouble(similarityRaw) : 0d
-            });
-        }
-
-        return new JsonResult(new
-        {
-            rankReady = true,
-            rank = Convert.ToDouble(rankValue),
-            similarity = similarityRaw != null ? Convert.ToDouble(similarityRaw) : 0d
-        });
     }
 }

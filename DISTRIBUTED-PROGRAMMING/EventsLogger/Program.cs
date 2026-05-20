@@ -4,12 +4,11 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using Valuator;
 
+MiddlewareConfig.ApplyFromAppSettings();
+
 var instance = Environment.GetEnvironmentVariable("EVENTS_LOGGER_INSTANCE") ?? "1";
 
-var factory = new ConnectionFactory
-{
-    HostName = Environment.GetEnvironmentVariable("RABBITMQ_HOSTNAME") ?? "localhost"
-};
+var factory = MiddlewareConfig.CreateRabbitFactory();
 
 using var connection = await factory.CreateConnectionAsync();
 using var channel = await connection.CreateChannelAsync();

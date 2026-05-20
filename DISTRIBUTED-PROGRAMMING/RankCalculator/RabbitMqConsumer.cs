@@ -18,10 +18,7 @@ public class RabbitMqConsumer
 
     public void Start()
     {
-        var factory = new ConnectionFactory
-        {
-            HostName = Environment.GetEnvironmentVariable("RABBITMQ_HOSTNAME") ?? "localhost"
-        };
+        var factory = MiddlewareConfig.CreateRabbitFactory();
 
         var connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
         var channel = connection.CreateChannelAsync().GetAwaiter().GetResult();

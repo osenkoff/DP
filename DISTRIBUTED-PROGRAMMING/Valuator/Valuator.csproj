@@ -7,13 +7,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-	  <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="RabbitMQ.Client" Version="7.2.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Redis\Redis.csproj" />
     <ProjectReference Include="..\Valuator.Events\Valuator.Events.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="Data\users.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="Data\text-authors.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

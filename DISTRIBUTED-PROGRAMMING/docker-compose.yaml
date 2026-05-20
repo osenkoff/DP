@@ -1,8 +1,16 @@
+# Local dev passwords (PA7) — also in appsettings.json
+x-redis-password: &redis_password 123321qwe
+x-rabbit-user: &rabbit_user valuator
+x-rabbit-password: &rabbit_password 123321qwe
+
 services:
   rabbitmq-pa3:
-    image: rabbitmq:3.13.7
+    image: rabbitmq:3.13.7-management
     container_name: pa3-rabbitmq
     hostname: rabbitmq-pa3
+    environment:
+      RABBITMQ_DEFAULT_USER: *rabbit_user
+      RABBITMQ_DEFAULT_PASS: *rabbit_password
     volumes:
       - rabbitmq_pa3_data:/var/lib/rabbitmq
     ports:
@@ -18,13 +26,13 @@ services:
   redis-main:
     image: redis:7-alpine
     container_name: pa6-redis-main
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", *redis_password]
     volumes:
       - redis_main_data:/data
     ports:
       - '6000:6379'
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", *redis_password, "ping"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -32,13 +40,13 @@ services:
   redis-ru:
     image: redis:7-alpine
     container_name: pa6-redis-ru
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", *redis_password]
     volumes:
       - redis_ru_data:/data
     ports:
       - '6001:6379'
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", *redis_password, "ping"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -46,13 +54,13 @@ services:
   redis-eu:
     image: redis:7-alpine
     container_name: pa6-redis-eu
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", *redis_password]
     volumes:
       - redis_eu_data:/data
     ports:
       - '6002:6379'
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", *redis_password, "ping"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -60,13 +68,13 @@ services:
   redis-asia:
     image: redis:7-alpine
     container_name: pa6-redis-asia
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", *redis_password]
     volumes:
       - redis_asia_data:/data
     ports:
       - '6003:6379'
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", *redis_password, "ping"]
       interval: 5s
       timeout: 5s
       retries: 10

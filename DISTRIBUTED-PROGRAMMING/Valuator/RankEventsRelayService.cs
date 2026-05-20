@@ -3,17 +3,23 @@ using System.Text.Json;
 using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using Valuator.Redis.Abstractions;
 
 namespace Valuator;
 
 public sealed class RankEventsRelayService : BackgroundService
 {
     private readonly IHubContext<SummaryHub> _hubContext;
+    private readonly IRedisStorage _redisStorage;
     private readonly ILogger<RankEventsRelayService> _logger;
 
-    public RankEventsRelayService(IHubContext<SummaryHub> hubContext, ILogger<RankEventsRelayService> logger)
+    public RankEventsRelayService(
+        IHubContext<SummaryHub> hubContext,
+        IRedisStorage redisStorage,
+        ILogger<RankEventsRelayService> logger)
     {
         _hubContext = hubContext;
+        _redisStorage = redisStorage;
         _logger = logger;
     }
 
@@ -41,10 +47,7 @@ public sealed class RankEventsRelayService : BackgroundService
 
     private async Task RunAsync(CancellationToken stoppingToken)
     {
-        var factory = new ConnectionFactory
-        {
-            HostName = Environment.GetEnvironmentVariable("RABBITMQ_HOSTNAME") ?? "localhost"
-        };
+        var factory = MiddlewareConfig.CreateRabbitFactory();
 
         await using var connection = await factory.CreateConnectionAsync(stoppingToken);
         await using var channel = await connection.CreateChannelAsync();
@@ -82,10 +85,14 @@ public sealed class RankEventsRelayService : BackgroundService
 
                 if (envelope?.EventType == "RankCalculated" && envelope.Rank.HasValue)
                 {
-                    await _hubContext.Clients.All.SendAsync(
-                        "RankCalculated",
-                        new { textId = envelope.TextId, rank = envelope.Rank.Value },
-                        stoppingToken);
+                    var authorId = _redisStorage.GetTextAuthor(envelope.TextId);
+                    if (!string.IsNullOrEmpty(authorId))
+                    {
+                        await _hubContext.Clients.Group(authorId).SendAsync(
+                            "RankCalculated",
+                            new { textId = envelope.TextId, rank = envelope.Rank.Value },
+                            stoppingToken);
+                    }
                 }
             }
             catch (Exception ex)

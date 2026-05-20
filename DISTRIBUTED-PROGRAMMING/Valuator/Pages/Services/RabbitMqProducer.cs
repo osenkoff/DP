@@ -11,10 +11,7 @@ public class RabbitMqProducer : IMessageSender, IDisposable
 
     public RabbitMqProducer()
     {
-        var factory = new ConnectionFactory
-        {
-            HostName = Environment.GetEnvironmentVariable("RABBITMQ_HOSTNAME") ?? "localhost"
-        };
+        var factory = MiddlewareConfig.CreateRabbitFactory();
 
         _connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
         _channel = _connection.CreateChannelAsync().GetAwaiter().GetResult();

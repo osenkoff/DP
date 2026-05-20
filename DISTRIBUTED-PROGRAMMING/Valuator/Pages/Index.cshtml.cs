@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Valuator;
@@ -6,6 +8,7 @@ using Valuator.Redis.Domain;
 
 namespace Valuator.Pages;
 
+[Authorize]
 public class IndexModel : PageModel
 {
     private readonly ILogger<IndexModel> _logger;
@@ -39,10 +42,14 @@ public class IndexModel : PageModel
             return Page();
         }
 
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                     ?? throw new InvalidOperationException("Authenticated user id is missing.");
+
         var id = Guid.NewGuid().ToString();
         var shardKey = CitizenshipCountries.GetRegionForCountryCode(citizenshipCountry);
 
         _redisStorage.SetShardMap(id, shardKey);
+        _redisStorage.SetTextAuthor(id, userId);
 
         var similarity = GetSimilarity(text, id);
         var similarityKey = "SIMILARITY-" + id;

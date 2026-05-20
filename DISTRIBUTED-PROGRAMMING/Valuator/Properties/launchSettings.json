@@ -11,7 +11,11 @@
         "DB_MAIN": "localhost:6000",
         "DB_RU": "localhost:6001",
         "DB_EU": "localhost:6002",
-        "DB_ASIA": "localhost:6003"
+        "DB_ASIA": "localhost:6003",
+        "REDIS_PASSWORD": "123321qwe",
+        "RABBITMQ_HOSTNAME": "localhost",
+        "RABBITMQ_USERNAME": "valuator",
+        "RABBITMQ_PASSWORD": "123321qwe"
       }
     }
   }

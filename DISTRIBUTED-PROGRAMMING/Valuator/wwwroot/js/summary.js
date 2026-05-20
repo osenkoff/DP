@@ -38,7 +38,9 @@
     const loadStatus = async function () {
         try {
             const separator = statusUrl.indexOf("?") >= 0 ? "&" : "?";
-            const response = await fetch(statusUrl + separator + "id=" + encodeURIComponent(textId));
+            const response = await fetch(statusUrl + separator + "id=" + encodeURIComponent(textId), {
+                credentials: "same-origin"
+            });
             if (!response.ok) {
                 return;
             }
@@ -56,7 +58,7 @@
 
         if (window.signalR) {
             const connection = new signalR.HubConnectionBuilder()
-                .withUrl("/hubs/summary")
+                .withUrl("/hubs/summary", { withCredentials: true })
                 .withAutomaticReconnect()
                 .build();
 
